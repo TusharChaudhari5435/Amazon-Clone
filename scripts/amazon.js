@@ -27,7 +27,7 @@ products.forEach((product)=>{
           </div>
 
           <div class="product-quantity-container">
-            <select>
+            <select class="is-quantity-selector-${product.id}">
               <option selected value="1">1</option>
               <option value="2">2</option>
               <option value="3">3</option>
@@ -43,7 +43,7 @@ products.forEach((product)=>{
 
           <div class="product-spacer"></div>
 
-          <div class="added-to-cart">
+          <div class="added-to-cart js-added-to-cart-${product.id}">
             <img src="images/icons/checkmark.png">
             Added
           </div>
@@ -59,36 +59,49 @@ products.forEach((product)=>{
  document.querySelector('.js-products-grid').innerHTML=productsHTML;
 
 document.querySelectorAll('.js-add-to-cart')
-.forEach((button)=>{
-    button.addEventListener('click',()=>{
-        const productId=button.dataset.productId;
+.forEach((button) => {
+    button.addEventListener('click', () => {
+     
+        const {productId} = button.dataset; 
+        const selectButton = document.querySelector(`.is-quantity-selector-${productId}`);
+        const selectValue = Number(selectButton.value);
+
+         const addTocart= document.querySelector(`.js-added-to-cart-${productId}`);
+        addTocart.classList.add('js-added-to-cart');
+
+
+        setTimeout(()=>{
+           addTocart.classList.remove('js-added-to-cart');
+          
+        },2000);
+       
+
+      
         let matchingItem;
-        cart.forEach((item)=>{
-          if(productId===item.productId){
-            matchingItem=item;
-          }
+        cart.forEach((item) => {
+            if (productId === item.productId) {
+                matchingItem = item;
+            }
         });
-         if(matchingItem){
-            matchingItem.quantity+=1;
-          }else{
+
+        if (matchingItem) {
+            matchingItem.quantity += selectValue; 
+        } else {
             cart.push({
-          productId:productId,
-          quantity:1
+                productId: productId,
+                quantity: selectValue
+            });
+        }
+
+        
+        let cartQuantity = 0;
+        cart.forEach((item) => {
+            cartQuantity += item.quantity;
         });
-          }
 
-          let cartQuantity=0;
+        document.querySelector('.js-cart-quantity').innerHTML = cartQuantity;
 
-          cart.forEach((item)=>{
-            cartQuantity+=item.quantity;
-             
-          });
-          document.querySelector('.js-cart-quantity').innerHTML=cartQuantity;
-        
-          console.log(cartQuantity);
-        
+        console.log(cartQuantity);
         console.log(cart);
     });
 });
-
-
